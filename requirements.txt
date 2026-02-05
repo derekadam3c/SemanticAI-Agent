@@ -1,0 +1,13 @@
+pandas
+pyarrow
+SQLAlchemy
+pydantic
+fastapi
+uvicorn
+azure-identity
+azure-keyvault-secrets
+requests
+typer
+rich
+structlog
+pytest

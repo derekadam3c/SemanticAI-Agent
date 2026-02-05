@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semanticai-agent"
+version = "0.1.0"
+description = "Power BI Semantic Modeling & Deployment Agent"
+authors = [ { name = "SemanticAI" } ]
+dependencies = [
+  "pandas",
+  "pyarrow",
+  "SQLAlchemy",
+  "pydantic",
+  "fastapi",
+  "uvicorn",
+  "azure-identity",
+  "azure-keyvault-secrets",
+  "requests",
+  "typer",
+  "rich",
+  "structlog"
+]
+
+[tool.poetry.dev-dependencies]
+pytest = "*"
