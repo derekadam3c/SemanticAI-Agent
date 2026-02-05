@@ -1,0 +1,25 @@
+{
+  "name": "retail_test",
+  "source_type": "CSV",
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        {"name": "order_id", "type": "INT"},
+        {"name": "customer_id", "type": "INT"},
+        {"name": "amount", "type": "DECIMAL"},
+        {"name": "order_date", "type": "DATE"}
+      ],
+      "row_count": 1000000
+    },
+    {
+      "name": "customers",
+      "columns": [
+        {"name": "customer_id", "type": "INT"},
+        {"name": "customer_name", "type": "STRING"},
+        {"name": "email", "type": "STRING"}
+      ],
+      "row_count": 5000
+    }
+  ]
+}

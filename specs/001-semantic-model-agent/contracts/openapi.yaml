@@ -1,0 +1,951 @@
+openapi: 3.0.3
+info:
+  title: Power BI Semantic Modeling & Deployment Agent API
+  version: 1.0.0
+  description: |
+    REST API for the Power BI Semantic Modeling & Deployment Agent.
+    Enables schema ingestion, model inference, validation, optimization, and deployment to Microsoft Fabric.
+  contact:
+    name: SemanticAI Team
+    url: https://github.com/SemanticAI/SemanticAI-Agent
+
+servers:
+  - url: https://agent-api.fabric.microsoft.com/v1
+    description: Production server
+
+paths:
+  /health:
+    get:
+      tags:
+        - System
+      summary: Health check endpoint
+      description: Returns agent health status.
+      operationId: getHealth
+      responses:
+        '200':
+          description: Agent is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  version:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /schemas:
+    post:
+      tags:
+        - Schema Ingestion
+      summary: Ingest a dataset schema
+      description: |
+        Accepts a schema artifact (CSV, SQL, Lakehouse, Tableau) and stores it for processing.
+        Returns a schema ID for use in subsequent operations.
+      operationId: ingestSchema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemaIngestRequest'
+      responses:
+        '201':
+          description: Schema ingested successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemaIngestResponse'
+        '400':
+          description: Invalid schema input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Schema too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      tags:
+        - Schema Ingestion
+      summary: List ingested schemas
+      description: Retrieves a paginated list of all ingested schemas.
+      operationId: listSchemas
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of schemas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SourceSchemaInfo'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+  /schemas/{schemaId}:
+    get:
+      tags:
+        - Schema Ingestion
+      summary: Retrieve schema details
+      description: Fetches the full details of an ingested schema.
+      operationId: getSchema
+      parameters:
+        - name: schemaId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Schema details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceSchema'
+        '404':
+          description: Schema not found
+
+  /models:
+    post:
+      tags:
+        - Model Inference
+      summary: Infer a semantic model from schema
+      description: |
+        Analyzes a schema and generates a draft semantic model.
+        Identifies facts/dimensions, relationships, and candidate measures.
+      operationId: inferModel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelInferenceRequest'
+      responses:
+        '201':
+          description: Model inference successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SemanticModel'
+        '400':
+          description: Invalid inference parameters
+        '408':
+          description: Inference timeout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /models/{modelId}:
+    get:
+      tags:
+        - Model Inference
+      summary: Retrieve semantic model details
+      operationId: getModel
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Semantic model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SemanticModel'
+        '404':
+          description: Model not found
+
+    put:
+      tags:
+        - Model Inference
+      summary: Update a semantic model
+      description: Modifies a draft model (relationships, measures, hierarchies).
+      operationId: updateModel
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelUpdateRequest'
+      responses:
+        '200':
+          description: Model updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SemanticModel'
+        '400':
+          description: Invalid update parameters
+        '404':
+          description: Model not found
+
+  /models/{modelId}/validate:
+    post:
+      tags:
+        - Validation
+      summary: Validate a semantic model
+      description: |
+        Runs anti-pattern checks, cardinality validation, and governance rules.
+        Returns a validation report with issues and recommendations.
+      operationId: validateModel
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Validation complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationReport'
+        '404':
+          description: Model not found
+        '408':
+          description: Validation timeout
+
+  /models/{modelId}/optimize:
+    post:
+      tags:
+        - Optimization
+      summary: Optimize model for Direct Lake
+      description: |
+        Applies Direct Lake and Fabric-specific optimizations.
+        Recommends column pruning, aggregations, and partitioning strategies.
+      operationId: optimizeModel
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OptimizationRequest'
+      responses:
+        '200':
+          description: Optimization applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SemanticModel'
+        '400':
+          description: Invalid optimization parameters
+        '404':
+          description: Model not found
+
+  /deployments:
+    post:
+      tags:
+        - Deployment
+      summary: Deploy model to Fabric workspace
+      description: |
+        Initiates a deployment job (dry-run, test, or apply).
+        For production apply, requires approval via GitHub PR.
+      operationId: deployModel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentRequest'
+      responses:
+        '202':
+          description: Deployment initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentJob'
+        '400':
+          description: Invalid deployment parameters
+        '403':
+          description: Missing required approval for production deploy
+        '409':
+          description: Model validation failed before deployment
+
+  /deployments/{deploymentId}:
+    get:
+      tags:
+        - Deployment
+      summary: Check deployment status
+      operationId: getDeployment
+      parameters:
+        - name: deploymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Deployment job details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentJob'
+        '404':
+          description: Deployment not found
+
+  /deployments/{deploymentId}/logs:
+    get:
+      tags:
+        - Deployment
+      summary: Retrieve deployment logs
+      operationId: getDeploymentLogs
+      parameters:
+        - name: deploymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Deployment logs
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    SchemaIngestRequest:
+      type: object
+      required:
+        - name
+        - sourceType
+        - tables
+      properties:
+        name:
+          type: string
+          description: Display name for the schema
+        sourceType:
+          type: string
+          enum: [CSV, SQL, Lakehouse, Tableau, Warehouse]
+        description:
+          type: string
+        tables:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceTable'
+        metadata:
+          type: object
+          additionalProperties: true
+
+    SchemaIngestResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sourceType:
+          type: string
+        ingestionDate:
+          type: string
+          format: date-time
+        tableCount:
+          type: integer
+
+    SourceSchemaInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sourceType:
+          type: string
+        ingestionDate:
+          type: string
+          format: date-time
+        tableCount:
+          type: integer
+
+    SourceSchema:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sourceType:
+          type: string
+        sourcePath:
+          type: string
+        description:
+          type: string
+        ingestionDate:
+          type: string
+          format: date-time
+        sourceTables:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceTable'
+        metadata:
+          type: object
+          additionalProperties: true
+
+    SourceTable:
+      type: object
+      required:
+        - name
+        - columns
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        rowCount:
+          type: integer
+          minimum: 0
+        sizeBytes:
+          type: integer
+          minimum: 0
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/Column'
+        naturalKey:
+          type: array
+          items:
+            type: string
+        cardinalityProfile:
+          type: object
+          additionalProperties:
+            type: integer
+        sampleRows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        inferenceContext:
+          type: object
+          additionalProperties: true
+
+    Column:
+      type: object
+      required:
+        - name
+        - physicalType
+      properties:
+        name:
+          type: string
+        physicalType:
+          type: string
+          enum: [STRING, INT, FLOAT, DECIMAL, DATETIME, BOOLEAN, BINARY]
+        semanticType:
+          type: string
+          enum: [Dimension, Measure, Key, Grain, Date]
+        sampleValues:
+          type: array
+        nullPercentage:
+          type: number
+          minimum: 0
+          maximum: 100
+        classification:
+          type: string
+          enum: [Public, Confidential, Restricted, PII]
+        description:
+          type: string
+        displayFolder:
+          type: string
+        isHidden:
+          type: boolean
+          default: false
+        inferenceTrace:
+          type: object
+          properties:
+            ruleId:
+              type: string
+            confidence:
+              type: number
+              minimum: 0
+              maximum: 1
+            explanation:
+              type: string
+
+    ModelInferenceRequest:
+      type: object
+      required:
+        - schemaId
+      properties:
+        schemaId:
+          type: string
+          format: uuid
+        modelName:
+          type: string
+          description: Optional override for model name; defaults to schema name
+        includeCalculatedColumns:
+          type: boolean
+          default: true
+        hierarchyStrategy:
+          type: string
+          enum: [minimal, standard, comprehensive]
+          default: standard
+
+    ModelUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relationship'
+        measures:
+          type: array
+          items:
+            $ref: '#/components/schemas/Measure'
+        hierarchies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hierarchy'
+        annotations:
+          type: object
+          additionalProperties: true
+
+    SemanticModel:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        version:
+          type: string
+        sourceSchemaId:
+          type: string
+          format: uuid
+        createdDate:
+          type: string
+          format: date-time
+        modifiedDate:
+          type: string
+          format: date-time
+        modelTables:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelTable'
+        relationships:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relationship'
+        measures:
+          type: array
+          items:
+            $ref: '#/components/schemas/Measure'
+        hierarchies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hierarchy'
+        annotations:
+          type: object
+          additionalProperties: true
+        displayInfo:
+          type: object
+          additionalProperties: true
+        optimizations:
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+          enum: [Draft, Validated, Optimized, Deployed]
+
+    ModelTable:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        physicalName:
+          type: string
+        description:
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/Column'
+        grain:
+          type: array
+          items:
+            type: string
+        isFactTable:
+          type: boolean
+        directLakeSettings:
+          type: object
+          additionalProperties: true
+        displayFolder:
+          type: string
+        annotations:
+          type: object
+          additionalProperties: true
+
+    Relationship:
+      type: object
+      required:
+        - name
+        - fromTableId
+        - toTableId
+        - fromColumn
+        - toColumn
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        fromTableId:
+          type: string
+          format: uuid
+        toTableId:
+          type: string
+          format: uuid
+        fromColumn:
+          type: string
+        toColumn:
+          type: string
+        cardinality:
+          type: string
+          enum: [One-to-One, One-to-Many, Many-to-One]
+        crossFilterDirection:
+          type: string
+          enum: [Single, Both]
+        isActive:
+          type: boolean
+          default: true
+        inferenceConfidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        validationIssues:
+          type: array
+          items:
+            type: string
+
+    Measure:
+      type: object
+      required:
+        - name
+        - expression
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        expression:
+          type: string
+        dataType:
+          type: string
+          enum: [Integer, Decimal, String, DateTime]
+        formatString:
+          type: string
+        displayFolder:
+          type: string
+        description:
+          type: string
+        isGenerated:
+          type: boolean
+        sourceColumn:
+          type: string
+        aggregation:
+          type: string
+          enum: [Sum, Average, Count, Min, Max, DistinctCount]
+        isVisible:
+          type: boolean
+          default: true
+        kpiStatusExpression:
+          type: string
+
+    Hierarchy:
+      type: object
+      required:
+        - name
+        - tableId
+        - levels
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        tableId:
+          type: string
+          format: uuid
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/HierarchyLevel'
+        description:
+          type: string
+
+    HierarchyLevel:
+      type: object
+      required:
+        - order
+        - columnName
+      properties:
+        order:
+          type: integer
+          minimum: 1
+        columnName:
+          type: string
+        displayName:
+          type: string
+
+    ValidationReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        modelId:
+          type: string
+          format: uuid
+        executionDate:
+          type: string
+          format: date-time
+        overallStatus:
+          type: string
+          enum: [Passed, Passed with Warnings, Failed]
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationIssue'
+        summary:
+          type: object
+          properties:
+            critical:
+              type: integer
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+        recommendations:
+          type: array
+          items:
+            type: string
+        executionTimeMs:
+          type: integer
+
+    ValidationIssue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ruleId:
+          type: string
+        severity:
+          type: string
+          enum: [Critical, High, Medium, Low]
+        category:
+          type: string
+          enum: [Relationship, Performance, Governance, Structure]
+        description:
+          type: string
+        affectedObjects:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        remediation:
+          type: string
+        detectionMethod:
+          type: string
+
+    OptimizationRequest:
+      type: object
+      properties:
+        strategy:
+          type: string
+          enum: [minimal, standard, aggressive]
+          default: standard
+        targetPlatform:
+          type: string
+          enum: [DirectLake, Lakehouse, Warehouse]
+          default: DirectLake
+
+    DeploymentRequest:
+      type: object
+      required:
+        - modelId
+        - targetWorkspaceId
+        - deploymentMode
+      properties:
+        modelId:
+          type: string
+          format: uuid
+        targetWorkspaceId:
+          type: string
+        targetDatasetName:
+          type: string
+        deploymentMode:
+          type: string
+          enum: [DryRun, Test, Apply]
+        approvalPrUrl:
+          type: string
+          description: GitHub PR URL for approval (required if deploymentMode=Apply)
+
+    DeploymentJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        modelId:
+          type: string
+          format: uuid
+        targetWorkspaceId:
+          type: string
+        targetDatasetName:
+          type: string
+        deploymentMode:
+          type: string
+          enum: [DryRun, Test, Apply]
+        status:
+          type: string
+          enum: [Pending, InProgress, Succeeded, Failed, RolledBack]
+        submittedDate:
+          type: string
+          format: date-time
+        startDate:
+          type: string
+          format: date-time
+        completedDate:
+          type: string
+          format: date-time
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeploymentArtifact'
+        logs:
+          type: string
+        diagnostics:
+          type: object
+          additionalProperties: true
+        approvalRecord:
+          $ref: '#/components/schemas/ApprovalRecord'
+        rollbackPlan:
+          type: object
+          additionalProperties: true
+        retryAttempts:
+          type: integer
+          default: 0
+
+    DeploymentArtifact:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          type: string
+          enum: [TMSL, TMDL, JSON_METADATA, VALIDATION_REPORT]
+        contentHash:
+          type: string
+        sizeBytes:
+          type: integer
+        storageUri:
+          type: string
+        generatedDate:
+          type: string
+          format: date-time
+
+    ApprovalRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        deploymentJobId:
+          type: string
+          format: uuid
+        approverUserId:
+          type: string
+        approverEmail:
+          type: string
+        approvalStatus:
+          type: string
+          enum: [Pending, Approved, Rejected]
+        approvalDate:
+          type: string
+          format: date-time
+        justification:
+          type: string
+        prUrl:
+          type: string
+        prMergeCommit:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+        timestamp:
+          type: string
+          format: date-time

@@ -1,0 +1,426 @@
+{
+  "artifact_type": "model",
+  "artifact_id": "aab67a1c-07cb-4b9e-b667-73e947c87ff5",
+  "version": "20260205_110251",
+  "created_at": "2026-02-05T11:02:51.350044",
+  "metadata": {
+    "source_schema": "test_sales"
+  },
+  "data": {
+    "id": "aab67a1c-07cb-4b9e-b667-73e947c87ff5",
+    "name": "test_sales_model",
+    "version": "1.0.0",
+    "status": "Draft",
+    "tables": [
+      {
+        "id": "c7ac13a2-d926-41c1-951d-99e76b90acf7",
+        "name": "sales",
+        "source_table": "sales",
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "INT",
+            "description": "Unique order identifier",
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "amount",
+            "type": "DECIMAL",
+            "description": "Sale amount",
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "order_date",
+            "type": "DATETIME",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          }
+        ],
+        "is_fact": true,
+        "is_dimension": false,
+        "is_hidden": false,
+        "description": null,
+        "measures": [],
+        "hierarchies": [],
+        "inference_trace": {
+          "rule_id": "fact_name_pattern",
+          "confidence": 0.9,
+          "explanation": "Classified as Fact based on fact_name_pattern",
+          "metadata": null
+        }
+      },
+      {
+        "id": "512b9a16-e2ae-41dd-b25d-5e05309c18cc",
+        "name": "customers",
+        "source_table": "customers",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "name",
+            "type": "STRING",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "region",
+            "type": "STRING",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          }
+        ],
+        "is_fact": false,
+        "is_dimension": true,
+        "is_hidden": false,
+        "description": null,
+        "measures": [],
+        "hierarchies": [],
+        "inference_trace": {
+          "rule_id": "dim_name_pattern",
+          "confidence": 0.9,
+          "explanation": "Classified as Dimension based on dim_name_pattern",
+          "metadata": null
+        }
+      }
+    ],
+    "relationships": [
+      {
+        "id": "81a4b125-3192-4d86-a05e-a2b3db591e6f",
+        "from_table": "sales",
+        "from_column": "customer_id",
+        "to_table": "customers",
+        "to_column": "customer_id",
+        "cardinality": "ManyToOne",
+        "is_active": true,
+        "cross_filter_direction": "Single",
+        "inference_trace": {
+          "rule_id": "fk_pattern_match",
+          "confidence": 0.8,
+          "explanation": "FK pattern: customer_id \u2192 customers.customer_id",
+          "metadata": null
+        }
+      }
+    ],
+    "measures": [
+      {
+        "id": "3433b98e-488b-4cbc-a833-c1a53df29993",
+        "name": "sales_Count",
+        "expression": "COUNTROWS('sales')",
+        "format_string": "#,0",
+        "description": "Count of rows in sales",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_count_measure",
+          "confidence": 1.0,
+          "explanation": "Auto-generated row count measure",
+          "metadata": null
+        }
+      },
+      {
+        "id": "f284ac58-9e21-45b2-9310-f5d0f80a7b81",
+        "name": "Total_order_id",
+        "expression": "SUM('sales'[order_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of order_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column order_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "e7ab7262-97aa-46bb-bcf7-99689ea69cdb",
+        "name": "Avg_order_id",
+        "expression": "AVERAGE('sales'[order_id])",
+        "format_string": "#,0.00",
+        "description": "Average of order_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column order_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "b978cafe-3089-4e24-b7fd-c7de15afaf0e",
+        "name": "Min_order_id",
+        "expression": "MIN('sales'[order_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of order_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column order_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "fad988f1-3e00-4809-b739-a36f6e78c754",
+        "name": "Max_order_id",
+        "expression": "MAX('sales'[order_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of order_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column order_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "38231c15-f3cf-41ac-b237-de74541021b4",
+        "name": "DistinctCount_order_id",
+        "expression": "DISTINCTCOUNT('sales'[order_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of order_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column order_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "24ce2655-2dd6-412c-bddd-184a335b8fef",
+        "name": "Total_customer_id",
+        "expression": "SUM('sales'[customer_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of customer_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column customer_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "9ba53279-c047-4060-be6e-4e90c7574e2b",
+        "name": "Avg_customer_id",
+        "expression": "AVERAGE('sales'[customer_id])",
+        "format_string": "#,0.00",
+        "description": "Average of customer_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column customer_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "9e1ccd5c-f15a-49fb-9724-b4c0394b901e",
+        "name": "Min_customer_id",
+        "expression": "MIN('sales'[customer_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of customer_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column customer_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "bba9a4ba-a135-43a2-aaa3-6f21586fcef2",
+        "name": "Max_customer_id",
+        "expression": "MAX('sales'[customer_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of customer_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column customer_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "b97b1657-e371-4d06-98c8-325e716e79cc",
+        "name": "DistinctCount_customer_id",
+        "expression": "DISTINCTCOUNT('sales'[customer_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of customer_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column customer_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "90a05ffd-381f-4dcd-97dc-d17bf1b1a95a",
+        "name": "Total_amount",
+        "expression": "SUM('sales'[amount])",
+        "format_string": "#,0.00",
+        "description": "Sum of amount",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column amount",
+          "metadata": null
+        }
+      },
+      {
+        "id": "b715c8f1-6ba5-4fc6-b72d-346f00b612a2",
+        "name": "Avg_amount",
+        "expression": "AVERAGE('sales'[amount])",
+        "format_string": "#,0.00",
+        "description": "Average of amount",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column amount",
+          "metadata": null
+        }
+      },
+      {
+        "id": "38d2277e-5934-453b-848e-206afe16eef4",
+        "name": "Min_amount",
+        "expression": "MIN('sales'[amount])",
+        "format_string": "#,0.00",
+        "description": "Minimum of amount",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column amount",
+          "metadata": null
+        }
+      },
+      {
+        "id": "79cc80af-e920-47e8-b8cc-f05140038368",
+        "name": "Max_amount",
+        "expression": "MAX('sales'[amount])",
+        "format_string": "#,0.00",
+        "description": "Maximum of amount",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column amount",
+          "metadata": null
+        }
+      },
+      {
+        "id": "ba41ae48-f307-4c0d-987a-a576261db05d",
+        "name": "Earliest_order_date",
+        "expression": "MIN('sales'[order_date])",
+        "format_string": "Short Date",
+        "description": "Earliest order_date",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_earliest_datetime",
+          "confidence": 0.8,
+          "explanation": "Auto-generated MIN for datetime column order_date",
+          "metadata": null
+        }
+      },
+      {
+        "id": "89cde71f-de19-40de-bb48-424f9866a987",
+        "name": "Latest_order_date",
+        "expression": "MAX('sales'[order_date])",
+        "format_string": "Short Date",
+        "description": "Latest order_date",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "sales",
+        "inference_trace": {
+          "rule_id": "auto_latest_datetime",
+          "confidence": 0.8,
+          "explanation": "Auto-generated MAX for datetime column order_date",
+          "metadata": null
+        }
+      }
+    ],
+    "hierarchies": [],
+    "metadata": {
+      "source_schema_name": "test_sales",
+      "source_type": "CSV",
+      "hierarchy_strategy": "standard",
+      "inferred_at": "2026-02-05T11:02:51.350044"
+    },
+    "created_at": "2026-02-05 11:02:51.350044",
+    "updated_at": "2026-02-05 11:02:51.350044"
+  }
+}

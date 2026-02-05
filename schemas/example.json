@@ -1,0 +1,55 @@
+{
+  "name": "test_sales",
+  "sourceType": "CSV",
+  "tables": [
+    {
+      "name": "sales",
+      "rowCount": 100000,
+      "columns": [
+        {
+          "name": "order_id",
+          "physicalType": "INT",
+          "description": "Unique order identifier",
+          "classification": "Public"
+        },
+        {
+          "name": "customer_id",
+          "physicalType": "INT",
+          "classification": "Public"
+        },
+        {
+          "name": "amount",
+          "physicalType": "DECIMAL",
+          "description": "Sale amount",
+          "classification": "Public"
+        },
+        {
+          "name": "order_date",
+          "physicalType": "DATETIME",
+          "classification": "Public"
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "rowCount": 10000,
+      "columns": [
+        {
+          "name": "customer_id",
+          "physicalType": "INT",
+          "classification": "Public"
+        },
+        {
+          "name": "name",
+          "physicalType": "STRING",
+          "classification": "Public"
+        },
+        {
+          "name": "region",
+          "physicalType": "STRING",
+          "classification": "Public"
+        }
+      ]
+    }
+  ]
+}

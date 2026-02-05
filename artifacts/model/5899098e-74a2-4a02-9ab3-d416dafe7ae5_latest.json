@@ -1,0 +1,549 @@
+{
+  "artifact_type": "model",
+  "artifact_id": "5899098e-74a2-4a02-9ab3-d416dafe7ae5",
+  "version": "20260205_114811",
+  "created_at": "2026-02-05T11:48:11.575842",
+  "metadata": {
+    "source_schema": "circular_test"
+  },
+  "data": {
+    "id": "5899098e-74a2-4a02-9ab3-d416dafe7ae5",
+    "name": "circular_test_model",
+    "version": "1.0.0",
+    "status": "Draft",
+    "tables": [
+      {
+        "id": "80e0fed4-fb96-4bdf-9730-2afe827a1f43",
+        "name": "employees",
+        "source_table": "employees",
+        "columns": [
+          {
+            "name": "employee_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "manager_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "department_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          }
+        ],
+        "is_fact": true,
+        "is_dimension": false,
+        "is_hidden": false,
+        "description": null,
+        "measures": [],
+        "hierarchies": [],
+        "inference_trace": {
+          "rule_id": "fact_column_types",
+          "confidence": 0.7,
+          "explanation": "Classified as Fact based on fact_column_types",
+          "metadata": null
+        }
+      },
+      {
+        "id": "95854495-cd89-4005-9ee5-a0e180c9d864",
+        "name": "departments",
+        "source_table": "departments",
+        "columns": [
+          {
+            "name": "department_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          },
+          {
+            "name": "head_employee_id",
+            "type": "INT",
+            "description": null,
+            "classification": "Public",
+            "sample_values": null,
+            "is_nullable": true,
+            "distinct_count": null,
+            "null_percentage": null
+          }
+        ],
+        "is_fact": true,
+        "is_dimension": false,
+        "is_hidden": false,
+        "description": null,
+        "measures": [],
+        "hierarchies": [],
+        "inference_trace": {
+          "rule_id": "fact_column_types",
+          "confidence": 0.7,
+          "explanation": "Classified as Fact based on fact_column_types",
+          "metadata": null
+        }
+      }
+    ],
+    "relationships": [],
+    "measures": [
+      {
+        "id": "f554bd9a-0a69-43a1-a018-4500bcecb5b2",
+        "name": "employees_Count",
+        "expression": "COUNTROWS('employees')",
+        "format_string": "#,0",
+        "description": "Count of rows in employees",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_count_measure",
+          "confidence": 1.0,
+          "explanation": "Auto-generated row count measure",
+          "metadata": null
+        }
+      },
+      {
+        "id": "bc2de662-dbf9-4451-9e32-e262fdce6eee",
+        "name": "Total_employee_id",
+        "expression": "SUM('employees'[employee_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "97e7c506-a075-4ab4-b8e3-cd96ef8bddc7",
+        "name": "Avg_employee_id",
+        "expression": "AVERAGE('employees'[employee_id])",
+        "format_string": "#,0.00",
+        "description": "Average of employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "d8df5aad-5414-4d80-a880-ef16bc751a37",
+        "name": "Min_employee_id",
+        "expression": "MIN('employees'[employee_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of employee_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "ba3ad72f-af67-405b-95b1-a5cb482fb062",
+        "name": "Max_employee_id",
+        "expression": "MAX('employees'[employee_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of employee_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "72b0dfa0-b75b-4d6a-8871-2520a5eefa78",
+        "name": "DistinctCount_employee_id",
+        "expression": "DISTINCTCOUNT('employees'[employee_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "18f90b24-20dd-4527-a40c-8f6d99c896a0",
+        "name": "Total_manager_id",
+        "expression": "SUM('employees'[manager_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of manager_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column manager_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "2eace606-aec6-45ce-8a4c-a1c111c90a30",
+        "name": "Avg_manager_id",
+        "expression": "AVERAGE('employees'[manager_id])",
+        "format_string": "#,0.00",
+        "description": "Average of manager_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column manager_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "f571b466-1078-4741-9726-10aeafb93c5c",
+        "name": "Min_manager_id",
+        "expression": "MIN('employees'[manager_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of manager_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column manager_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "17f6be4d-552d-4b64-a373-40fdb06e3458",
+        "name": "Max_manager_id",
+        "expression": "MAX('employees'[manager_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of manager_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column manager_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "8d30dd36-5938-4075-8652-023e7719018e",
+        "name": "DistinctCount_manager_id",
+        "expression": "DISTINCTCOUNT('employees'[manager_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of manager_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column manager_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "73909f16-e4bc-4827-9d6a-6a218628cca0",
+        "name": "Total_department_id",
+        "expression": "SUM('employees'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "d4853e2a-8247-40f3-bf02-17a47aef2a32",
+        "name": "Avg_department_id",
+        "expression": "AVERAGE('employees'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Average of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "54d97fbc-c4f7-4747-b3ff-dbd4c685df00",
+        "name": "Min_department_id",
+        "expression": "MIN('employees'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of department_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "a2bd122c-60db-4045-a8ce-07978c1fc473",
+        "name": "Max_department_id",
+        "expression": "MAX('employees'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of department_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "a19d0b43-0e4a-40d2-a800-faf287457768",
+        "name": "DistinctCount_department_id",
+        "expression": "DISTINCTCOUNT('employees'[department_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "employees",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "1d8ddb33-569a-4f68-bafe-640bc897f2dd",
+        "name": "departments_Count",
+        "expression": "COUNTROWS('departments')",
+        "format_string": "#,0",
+        "description": "Count of rows in departments",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_count_measure",
+          "confidence": 1.0,
+          "explanation": "Auto-generated row count measure",
+          "metadata": null
+        }
+      },
+      {
+        "id": "fae9331d-b7a2-405a-8a42-80409770fd4f",
+        "name": "Total_department_id",
+        "expression": "SUM('departments'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "be61e1b1-024b-4214-90b9-ed15eb1841e5",
+        "name": "Avg_department_id",
+        "expression": "AVERAGE('departments'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Average of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "bb928161-07dd-43e5-a52d-40d9f1774ca2",
+        "name": "Min_department_id",
+        "expression": "MIN('departments'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of department_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "9dbbc596-2422-4951-a307-304527aed6fe",
+        "name": "Max_department_id",
+        "expression": "MAX('departments'[department_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of department_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "7cdf2bc5-ceca-44e4-81ef-c844b0d69f09",
+        "name": "DistinctCount_department_id",
+        "expression": "DISTINCTCOUNT('departments'[department_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of department_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column department_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "fdf7de2d-f26f-4e67-894d-6b952ff7ede2",
+        "name": "Total_head_employee_id",
+        "expression": "SUM('departments'[head_employee_id])",
+        "format_string": "#,0.00",
+        "description": "Sum of head_employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_sum_measure",
+          "confidence": 0.9,
+          "explanation": "Auto-generated SUM for numeric column head_employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "38f079f6-5fa8-4f5e-8818-e85ddad6fa9a",
+        "name": "Avg_head_employee_id",
+        "expression": "AVERAGE('departments'[head_employee_id])",
+        "format_string": "#,0.00",
+        "description": "Average of head_employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_avg_measure",
+          "confidence": 0.8,
+          "explanation": "Auto-generated AVERAGE for numeric column head_employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "5aa58b25-ef32-41f6-aee9-b764647a8b0c",
+        "name": "Min_head_employee_id",
+        "expression": "MIN('departments'[head_employee_id])",
+        "format_string": "#,0.00",
+        "description": "Minimum of head_employee_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_min_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MIN for numeric column head_employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "136112e0-6ed9-4413-8dd9-0086d5e4450f",
+        "name": "Max_head_employee_id",
+        "expression": "MAX('departments'[head_employee_id])",
+        "format_string": "#,0.00",
+        "description": "Maximum of head_employee_id",
+        "is_hidden": true,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_max_measure",
+          "confidence": 0.7,
+          "explanation": "Auto-generated MAX for numeric column head_employee_id",
+          "metadata": null
+        }
+      },
+      {
+        "id": "1bf2ca04-a967-45fe-a0d0-cb6d980d51eb",
+        "name": "DistinctCount_head_employee_id",
+        "expression": "DISTINCTCOUNT('departments'[head_employee_id])",
+        "format_string": "#,0",
+        "description": "Distinct count of head_employee_id",
+        "is_hidden": false,
+        "is_generated": true,
+        "table": "departments",
+        "inference_trace": {
+          "rule_id": "auto_distinctcount_measure",
+          "confidence": 0.85,
+          "explanation": "Auto-generated DISTINCTCOUNT for ID/key column head_employee_id",
+          "metadata": null
+        }
+      }
+    ],
+    "hierarchies": [],
+    "metadata": {
+      "source_schema_name": "circular_test",
+      "source_type": "CSV",
+      "hierarchy_strategy": "standard",
+      "inferred_at": "2026-02-05T11:48:11.560218"
+    },
+    "created_at": "2026-02-05 11:48:11.560218",
+    "updated_at": "2026-02-05 11:48:11.560218"
+  }
+}

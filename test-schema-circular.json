@@ -1,0 +1,23 @@
+{
+  "name": "circular_test",
+  "source_type": "CSV",
+  "tables": [
+    {
+      "name": "employees",
+      "columns": [
+        {"name": "employee_id", "type": "INT"},
+        {"name": "manager_id", "type": "INT"},
+        {"name": "department_id", "type": "INT"}
+      ],
+      "row_count": 1000
+    },
+    {
+      "name": "departments",
+      "columns": [
+        {"name": "department_id", "type": "INT"},
+        {"name": "head_employee_id", "type": "INT"}
+      ],
+      "row_count": 50
+    }
+  ]
+}
